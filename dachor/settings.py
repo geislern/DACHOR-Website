@@ -112,11 +112,11 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'de-de'
 
-TIME_ZONE = 'UTC'
+# USE_TZ keeps storage in UTC, so this only affects how datetimes are read and
+# displayed, and handles CET/CEST for us.
+TIME_ZONE = 'Europe/Berlin'
 
 USE_I18N = True
-
-USE_L10N = True
 
 USE_TZ = True
 
