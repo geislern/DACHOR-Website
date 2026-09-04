@@ -18,7 +18,11 @@
                     </a>
                     <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                         <a class="dropdown-item" href="{% url "password_change" %}">Passwort ändern</a>
-                        <a class="dropdown-item" href="{% url "logout" %}?next=/">Logout</a>
+                        <form action="{% url "logout" %}" method="post" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="/">
+                            <button type="submit" class="dropdown-item">Logout</button>
+                        </form>
                     </div>
                 </li>
             {% else %}
