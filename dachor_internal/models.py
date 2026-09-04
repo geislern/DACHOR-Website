@@ -65,24 +65,6 @@ def create_user_profile(sender, instance, created, **kwargs):
 
 
 @receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    """Save user profile
-    Saves the user profile.
-    :param sender: The user of the profile
-    :type sender: User
-    :param instance: The user instance to be saved
-    :type instance: User
-    :param kwargs: The keyword arguments
-    :type kwargs: Any
-    """
-    try:
-        profile = Profile.objects.get(user=instance)
-        profile.save()
-    except Profile.DoesNotExist:
-        pass
-
-
-@receiver(post_save, sender=User)
 def user_saved_handler(sender, instance: User, created, **kwargs):
     """
     React to user creation by sending a notification mail to the instance admins
