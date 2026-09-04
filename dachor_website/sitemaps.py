@@ -7,7 +7,8 @@ class StaticViewSitemap(Sitemap):
     Sitemap over the public pages.
 
     The site has no models to enumerate, so the url names are listed directly.
-    impress is left out on purpose: it renders the same page as contact.
+    impress is left out on purpose: it renders the same page as contact, which
+    is the url both of them declare as canonical.
     """
     changefreq = 'monthly'
     protocol = 'https'

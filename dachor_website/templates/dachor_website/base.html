@@ -14,7 +14,30 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    {% block title %}<title>DA!CHOR</title>{% endblock %}
+    {# outside the blocks, so that both of them and child templates can use it #}
+    {% firstof page_title|add:" – DA!CHOR" "DA!CHOR" as full_title %}
+
+    {% block title %}
+        <title>{{ full_title }}</title>
+    {% endblock %}
+
+    {% block meta %}
+        {% firstof page_description "Der DA!CHOR ist ein bunter, offener Chor aus Darmstadt: viel Spaß am Singen, wöchentliche Proben in der Stadtmitte und Auftritte quer durch alle Stilrichtungen." as meta_description %}
+        <meta name="description" content="{{ meta_description }}">
+        {% if canonical_url %}
+            <link rel="canonical" href="{{ canonical_url }}">{% endif %}
+
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="DA!CHOR">
+        <meta property="og:locale" content="de_DE">
+        <meta property="og:title" content="{{ full_title }}">
+        <meta property="og:description" content="{{ meta_description }}">
+        {% if canonical_url %}
+            <meta property="og:url" content="{{ canonical_url }}">{% endif %}
+        <meta property="og:image"
+              content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/dachor-2018.jpg' %}">
+        <meta name="twitter:card" content="summary_large_image">
+    {% endblock %}
 
     {% compress css %}
         <link rel="stylesheet" type="text/css" href="{% static 'css/font.css' %}">
