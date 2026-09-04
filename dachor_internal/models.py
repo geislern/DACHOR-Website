@@ -1,13 +1,16 @@
 import datetime
+import logging
 
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMessage, mailers
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.urls import reverse_lazy
+
+logger = logging.getLogger(__name__)
 
 
 def validate_birthday(value):
@@ -79,4 +82,10 @@ def user_saved_handler(sender, instance: User, created, **kwargs):
             settings.DEFAULT_FROM_EMAIL,
             settings.ADMIN_MAILS
         )
-        mail.send(fail_silently=True)
+        # The mailers api has no fail_silently; catch instead, so that a mail
+        # server problem cannot take down the signup that triggered the mail.
+        try:
+            mailers.default.send_messages([mail])
+        except OSError:
+            logger.warning("Could not notify admins about new user '%s'",
+                           instance.username, exc_info=True)

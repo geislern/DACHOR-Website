@@ -160,6 +160,13 @@ LOGIN_REDIRECT_URL = "/intern/"
 
 # Emails
 SEND_MAILS = True
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# The EMAIL_* settings are deprecated in favour of MAILERS and will be removed
+# in Django 2028. Defining both at once raises ImproperlyConfigured, so they
+# have to be migrated together.
+MAILERS = {
+    'default': {
+        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    },
+}
 ADMIN_MAILS = ['test@example.com']
 DEFAULT_FROM_EMAIL = 'test@example.com'

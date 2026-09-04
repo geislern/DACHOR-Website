@@ -62,7 +62,6 @@ DATABASES = {
 
 ### EMAILS ###
 SEND_MAILS = True
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # Addresses of all admins of this instance that will receive mail notifications
 ADMIN_MAILS = secrets.MAIL_ADMINS
@@ -71,9 +70,20 @@ ADMIN_MAILS = secrets.MAIL_ADMINS
 SERVER_EMAIL = secrets.MAIL_SERVER_ADDRESS
 DEFAULT_FROM_EMAIL = SERVER_EMAIL
 
-# SMTP Server Details
-EMAIL_HOST = secrets.MAIL_HOST
-EMAIL_PORT = secrets.MAIL_PORT
-EMAIL_USE_TLS = secrets.MAIL_USE_TLS
-EMAIL_HOST_USER = secrets.MAIL_HOST_USER
-EMAIL_HOST_PASSWORD = secrets.MAIL_HOST_PASSWORD
+# SMTP server details. OPTIONS is handed to the backend as keyword arguments,
+# so the keys are the backend's own argument names, not the old setting names.
+MAILERS = {
+    'default': {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': secrets.MAIL_HOST,
+            'port': secrets.MAIL_PORT,
+            'username': secrets.MAIL_HOST_USER,
+            'password': secrets.MAIL_HOST_PASSWORD,
+            'use_tls': secrets.MAIL_USE_TLS,
+            # Seconds. Without a timeout, a hanging mail server would also hang
+            # the signup request that triggered the notification mail.
+            'timeout': 10,
+        },
+    },
+}
