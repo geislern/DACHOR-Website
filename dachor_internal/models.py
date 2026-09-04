@@ -1,10 +1,10 @@
 import datetime
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMessage
 from django.db import models
-from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.urls import reverse_lazy
@@ -36,7 +36,7 @@ class Profile(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True)
     birthday = models.DateField(verbose_name="Geburtstag", blank=True, null=True, validators=[validate_birthday])
-    voice = models.CharField(name="Stimme", max_length=1, blank=False, choices=Voices.choices)
+    voice = models.CharField(verbose_name="Stimme", max_length=1, blank=False, choices=Voices.choices)
 
     def __str__(self):
         """String representation
