@@ -1,7 +1,7 @@
 {% load static %}
 
 <div class="container">
-    <nav class="navbar navbar-expand-md fixed-top-sm justify-content-start navbar-dark">
+    <nav class="navbar navbar-expand-md justify-content-start navbar-dark">
         <a href="/" class="navbar-brand">
             <img
                     src="{% static "img/DACHOR_Logo-weiss.small.png" %}"
@@ -13,7 +13,7 @@
             {% if user.is_authenticated %}
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
-                       data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                       data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         {{ user }}
                     </a>
                     <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
@@ -33,7 +33,8 @@
                 </li>
             {% endif %}
         </ul>
-        <button class="navbar-toggler ml-auto" type="button" data-toggle="collapse" data-target="#navbar2">
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbar2"
+                aria-controls="navbar2" aria-expanded="false" aria-label="Navigation ein-/ausblenden">
             <span class="navbar-toggler-icon"></span>
         </button>
     </nav>
@@ -59,8 +60,9 @@
                 </li>
                 {% if user.is_authenticated %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {{ internal }}" data-toggle="dropdown" href="#" role="button"
-                           aria-haspopup="true" aria-expanded="true">INTERN</a>
+                        <a class="nav-link dropdown-toggle {{ internal }}" data-bs-toggle="dropdown" href="#"
+                           role="button"
+                           aria-haspopup="true" aria-expanded="false">INTERN</a>
                         <div class="dropdown-menu">
                             <a class="dropdown-item" href="{% url "internal:start" %}">Übersicht</a>
                             <a class="dropdown-item" href="{% url "internal:profile-edit" %}">Profil bearbeiten</a>

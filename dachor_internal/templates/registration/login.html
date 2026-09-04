@@ -13,7 +13,7 @@
     <form method="post" class="post-form">
         {% csrf_token %}
         {% bootstrap_form form %}
-        <input type="submit" class="btn btn-outline-custom float-right" value="Login!">
+        <input type="submit" class="btn btn-outline-custom float-end" value="Login!">
     </form>
 
     <a href="{% url "password_reset" %}" class="text-white">Passwort vergessen?</a> &middot;
