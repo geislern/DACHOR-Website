@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
 import os
+import secrets as _secrets  # underscore: must not leak into "from ... import *"
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,7 +20,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '!=f3hve210c)flb3)(h-^lx(akx#2_6st%rsq-%l=%nmdzqkg('
+# Development default: a throwaway key, generated per process, so that no usable
+# key is ever committed. Set DJANGO_SECRET_KEY to keep sessions and password
+# reset links valid across restarts. Production overrides this from
+# settings_secrets, see settings_production.py.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or _secrets.token_urlsafe(64)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True

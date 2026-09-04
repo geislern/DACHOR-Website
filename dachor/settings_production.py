@@ -20,6 +20,27 @@ SECRET_KEY = secrets.SECRET_KEY
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
+# HTTP Strict Transport Security: tell browsers to reach this site over HTTPS
+# only, for a year. Subdomains are deliberately not included, so that other
+# services on subdomains are not forced onto HTTPS. Preloading is deliberately
+# not enabled either: it is submitted to browser preload lists and is slow and
+# painful to undo.
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_PRELOAD = False
+
+# The HTTP to HTTPS redirect is handled by Apache in front of uwsgi, which is
+# the alternative security.W008 itself suggests, so SECURE_SSL_REDIRECT stays
+# off here. Leaving it on would also require telling Django how the proxy
+# signals the original scheme (SECURE_PROXY_SSL_HEADER), otherwise Django never
+# sees a secure request and redirects to itself indefinitely.
+
+# Deploy check warnings about the deliberate choices above
+SILENCED_SYSTEM_CHECKS = [
+    'security.W005',  # HSTS without subdomains
+    'security.W008',  # HTTPS redirect left to Apache
+    'security.W021',  # HSTS without preloading
+]
+
 ### DATABASE ###
 
 DATABASES = {
