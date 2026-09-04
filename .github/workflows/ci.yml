@@ -5,22 +5,37 @@ on: [ push, pull_request, workflow_dispatch ]
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    # Database for the production settings check: Django's model checks ask the
+    # MySQL backend for its server version, so they need a running server.
+    services:
+      mariadb:
+        image: mariadb:10.11.9
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: dachor
+          MARIADB_USER: dachor
+          MARIADB_PASSWORD: dachor
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Cache dependency
-        uses: actions/cache@v3
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
+        uses: actions/checkout@v7
 
       - name: Setup python environment
-        uses: actions/setup-python@v3
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
 
       - name: Check Python version
         run: python --version
@@ -28,10 +43,61 @@ jobs:
       - name: Setup
         run: ./Utils/setup.sh
 
+      - name: Install development tools
+        run: |
+          source venv/bin/activate
+          pip install --quiet -r requirements-dev.txt
+
+      # Pylint and coverage report only and never fail the build. Their results
+      # are printed in the log and added to the job summary of each run.
+      - name: Pylint
+        run: |
+          source venv/bin/activate
+          pylint --exit-zero dachor dachor_internal dachor_website | tee pylint.txt
+          {
+            echo '## Pylint'
+            echo
+            echo '```'
+            cat pylint.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Static tests
         env:
           PYTHONWARNINGS: all
         run: ./Utils/check.sh
 
-      - name: Run Tests
-        run: ./Utils/test.sh
+      - name: Run tests with coverage
+        run: |
+          source venv/bin/activate
+          coverage run manage.py test
+          coverage report
+          {
+            echo '## Coverage'
+            echo
+            coverage report --format=markdown
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The production settings are a separate module that nothing else loads,
+      # so without this a change can break deployment while everything above
+      # stays green.
+      - name: Production settings check
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq default-libmysqlclient-dev
+          source venv/bin/activate
+          pip install --quiet mysqlclient
+          python - > dachor/settings_secrets.py <<'PY'
+          import secrets
+          print(f"SECRET_KEY = {secrets.token_urlsafe(64)!r}")
+          print("HOSTS = ['example.org']")
+          print("DB_HOST = '127.0.0.1'")
+          print("DB_NAME = DB_USER = DB_PASSWORD = 'dachor'")
+          print("MAIL_ADMINS = ['admin@example.org']")
+          print("MAIL_SERVER_ADDRESS = 'noreply@example.org'")
+          print("MAIL_HOST = 'localhost'")
+          print("MAIL_PORT = 587")
+          print("MAIL_USE_TLS = True")
+          print("MAIL_HOST_USER = MAIL_HOST_PASSWORD = ''")
+          PY
+          ./Utils/check.sh --prod

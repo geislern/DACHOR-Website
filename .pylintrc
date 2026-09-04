@@ -1,0 +1,5 @@
+[MAIN]
+load-plugins=pylint_django
+django-settings-module=dachor.settings
+ignore=migrations
+persistent=no

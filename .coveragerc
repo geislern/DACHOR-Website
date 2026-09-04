@@ -1,0 +1,14 @@
+[run]
+branch = True
+source = .
+omit =
+    venv/*
+    */migrations/*
+    */tests.py
+    manage.py
+    dachor/asgi.py
+    dachor/wsgi.py
+    dachor/settings_production.py
+
+[report]
+show_missing = True

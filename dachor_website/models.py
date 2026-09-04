@@ -1,3 +1,1 @@
-from django.db import models
-
-# Create your models here.
+# This app serves static pages only; the member models live in dachor_internal.

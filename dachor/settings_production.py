@@ -46,7 +46,9 @@ SILENCED_SYSTEM_CHECKS = [
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'HOST': 'localhost',
+        # Optional in settings_secrets. Note that the client library turns
+        # 'localhost' into a unix socket connection, use '127.0.0.1' for TCP.
+        'HOST': getattr(secrets, 'DB_HOST', 'localhost'),
         'NAME': secrets.DB_NAME,
         'USER': secrets.DB_USER,
         'PASSWORD': secrets.DB_PASSWORD,
