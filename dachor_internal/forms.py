@@ -23,7 +23,7 @@ class UserForm(UserCreationForm):
         fields = ['email', 'first_name', 'last_name', 'username']
 
     def __init__(self, *args, **kwargs):
-        super(UserForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['email'].required = True
         self.fields['first_name'].required = True
 
@@ -36,7 +36,7 @@ class ProfileForm(ModelForm):
         fields = ['birthday', 'voice']
 
     def __init__(self, *args, **kwargs):
-        super(ProfileForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['birthday'].widget = DateInput()
 
 
@@ -52,7 +52,7 @@ class SignupForm(MultiModelForm):
     }
 
     def save(self, commit=True):
-        objects = super(SignupForm, self).save(commit=False)
+        objects = super().save(commit=False)
 
         if commit:
             user = objects['user']

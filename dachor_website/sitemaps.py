@@ -19,7 +19,7 @@ class StaticViewSitemap(Sitemap):
         return ['homepage', 'about', 'events', 'contact', 'privacy']
 
     def location(self, item):
-        return reverse('website:%s' % item)
+        return reverse(f'website:{item}')
 
     def priority(self, item):
         """ Rank the homepage above all other pages
