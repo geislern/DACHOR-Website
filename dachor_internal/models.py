@@ -27,14 +27,16 @@ def validate_birthday(value):
     """
     if value < datetime.date.today():
         return value
-    raise ValidationError("Geburtstag kann nicht in der Zukunft liegen. Dann lieber leer lassen :-)")
+    raise ValidationError(
+            "Geburtstag kann nicht in der Zukunft liegen. Dann lieber leer lassen :-)"
+    )
 
 
 class Profile(models.Model):
     """
     Profile
-    This model represents the profile of the user and contains additional information compared to the standard
-    django user profile.
+    This model represents the profile of the user and contains additional information
+    compared to the standard django user profile.
     """
 
     class Meta:
@@ -49,9 +51,15 @@ class Profile(models.Model):
         TENOR = ('T', "Tenor")
         BASS = ('B', "Bass")
 
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True)
-    birthday = models.DateField(verbose_name="Geburtstag", blank=True, null=True, validators=[validate_birthday])
-    voice = models.CharField(verbose_name="Stimme", max_length=1, blank=False, choices=Voices.choices)
+    user = models.OneToOneField(
+            settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True
+    )
+    birthday = models.DateField(
+            verbose_name="Geburtstag", blank=True, null=True, validators=[validate_birthday]
+    )
+    voice = models.CharField(
+            verbose_name="Stimme", max_length=1, blank=False, choices=Voices.choices
+    )
 
     def __str__(self):
         """
@@ -84,12 +92,18 @@ def user_saved_handler(instance, created, **kwargs):
     """ React to user creation by sending a notification mail to the instance admins
     """
     if created and settings.SEND_MAILS:
-        host = 'https://' + settings.ALLOWED_HOSTS[0] if len(settings.ALLOWED_HOSTS) > 0 else 'http://127.0.0.1:8000'
-        url = f"{host}{reverse_lazy(admin_urlname(instance._meta, 'change'), kwargs={'object_id': instance.pk})}"
+        if len(settings.ALLOWED_HOSTS) > 0:
+            host = 'https://' + settings.ALLOWED_HOSTS[0]
+        else:
+            host = 'http://127.0.0.1:8000'
+        path = reverse_lazy(admin_urlname(instance._meta, 'change'),
+                            kwargs={'object_id': instance.pk})
+        url = f"{host}{path}"
 
         mail = EmailMessage(
             f"[DA!CHOR Webseite] Neuer Benutzer '{instance.username}' angelegt",
-            f"Ein neuer Nutzer {instance.first_name} {instance.last_name} ({instance.username}) hat sich registriert.\n\nFreigeben: {url}",
+                f"Ein neuer Nutzer {instance.first_name} {instance.last_name} "
+                f"({instance.username}) hat sich registriert.\n\nFreigeben: {url}",
             settings.DEFAULT_FROM_EMAIL,
             settings.ADMIN_MAILS
         )
