@@ -4,10 +4,18 @@
 
     <h1>Auftritte</h1>
 
+    <h2>Kommende Termine</h2>
+    {% if upcoming_events %}
+        {% include "dachor_website/news_list.html" with news=upcoming_events %}
+    {% else %}
+        <p class="text-center">Aktuell sind keine Termine angekündigt. Schaut bald wieder vorbei!</p>
+    {% endif %}
+
+    <h2>Unsere Auftritte</h2>
     <p>Der DA!CHOR singt, weil wir Spaß daran haben. Gelegentlich ist es aber auch toll, einen Anreiz zum
         "Darauf-Hin-Proben" zu haben und unser musikalisches Niveau herauszufordern. Außerdem ist es schön, zu sehen,
         dass unsere Musik anderen Menschen Freude macht. Deshalb führen wir immer wieder mal auf, was wir zwischendurch
-        proben. Wenn ihr uns hören wollt: Haltet die Augen nach Ankündigungen (zum Beispiel auf der Startseite) offen!
+        proben. Wenn ihr uns hören wollt: Neue Termine kündigen wir oben auf dieser Seite an!
         Verschiedene Arten von Auftritten haben es über die letzten Jahre immer wieder in unseren Terminplan
         geschafft:</p>
 

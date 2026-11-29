@@ -3,6 +3,8 @@
 from django.urls import reverse
 from django.views.generic import TemplateView
 
+from dachor_website.models import News
+
 
 class NavbarHighlightMixin:  # pylint: disable=too-few-public-methods
     """
@@ -38,6 +40,13 @@ class HomepageView(NavbarHighlightMixin, TemplateView):
         'in der Stadtmitte und singen Stücke aus vielen Stilrichtungen. Neue Stimmen sind '
         'willkommen.')
 
+    def get_context_data(self, **kwargs):
+        """ Add the three latest current news of any kind to the context
+        """
+        context = super().get_context_data(**kwargs)
+        context['news'] = News.objects.current()[:3]
+        return context
+
 
 class AboutView(NavbarHighlightMixin, TemplateView):
     """ Page introducing the choir
@@ -69,6 +78,13 @@ class EventsView(NavbarHighlightMixin, TemplateView):
     page_description = (
         'Konzerte, Kleinkunstabende, Spendensingen und weitere Auftritte des DA!CHOR '
         'Darmstadt.')
+
+    def get_context_data(self, **kwargs):
+        """ Add the upcoming events to the context
+        """
+        context = super().get_context_data(**kwargs)
+        context['upcoming_events'] = News.objects.upcoming_events()
+        return context
 
 
 class PrivacyView(NavbarHighlightMixin, TemplateView):
