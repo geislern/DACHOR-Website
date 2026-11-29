@@ -35,7 +35,7 @@ Fill out any applicable template to help us resolve issues faster.
 
 #### How Do I Submit A (Good) Bug Report?
 
-Bugs are tracked as Github issues.
+Bugs are tracked as GitHub issues.
 Explain the problem and include additional details to help maintainers reproduce the problem:
 
 * **Use a clear and descriptive title** for the issue to identify the problem.
@@ -69,7 +69,7 @@ templates, including the steps that you imagine you would take if the feature yo
 
 #### How Do I Submit A (Good) Enhancement Suggestion?
 
-Enhancement suggestions are tracked as Github issues. Create an issue on that repository and provide the following
+Enhancement suggestions are tracked as GitHub issues. Create an issue on that repository and provide the following
 information:
 
 * **Use a clear and descriptive title** for the issue to identify the suggestion.
@@ -100,12 +100,12 @@ accepted.
 
 * Use the present tense ("Add feature" not "Added feature")
 * Use the imperative mood ("Move cursor to..." not "Moves cursor to...")
-* Limit the first line to 72 characters or less
+* Limit the first line to 72 characters or fewer
 * Reference issues and pull requests liberally after the first line
 
 ### Documentation Styleguide
 
-* Please use [Github Flavored Markdown (GFM)](https://github.github.com/gfm/).
+* Please use [GitHub Flavored Markdown (GFM)](https://github.github.com/gfm/).
 
 ### Python Styleguide
 
