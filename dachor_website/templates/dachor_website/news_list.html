@@ -1,0 +1,20 @@
+{# Renders a list of News objects. Expects "news" in the context. #}
+<ul class="list-unstyled">
+    {% for item in news %}
+        <li class="mb-4">
+            {% if item.is_event %}
+                <strong>{{ item.event_date|date:"l, j. F Y" }}{% if item.event_time %}, {{ item.event_time|time:"H:i" }}
+                    Uhr{% endif %}</strong><br>
+            {% else %}
+                <small class="text-muted">{{ item.date|date:"j. F Y" }}</small><br>
+            {% endif %}
+            {% if item.url %}
+                <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+            {% else %}
+                {{ item.title }}
+            {% endif %}
+            {% if item.location %}<br>{{ item.location }}{% endif %}
+            {% if item.text %}<p>{{ item.text|linebreaksbr }}</p>{% endif %}
+        </li>
+    {% endfor %}
+</ul>

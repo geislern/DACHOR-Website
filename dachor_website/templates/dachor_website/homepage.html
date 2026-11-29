@@ -34,4 +34,10 @@
             />
         </div>
     </div>
+
+    {% if news %}
+        <div class="hline"></div>
+        <h2>Neuigkeiten</h2>
+        {% include "dachor_website/news_list.html" %}
+    {% endif %}
 {% endblock %}
