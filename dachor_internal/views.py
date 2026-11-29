@@ -32,8 +32,10 @@ class SignupView(NavbarHighlightMixin, CreateView):
     navbar_active = 'internal'
 
 
-class ProfileEditView(NavbarHighlightMixin, FormView):
+class ProfileEditView(NavbarHighlightMixin, LoginRequiredMixin, FormView):
     """ Page where the logged in user edits their own profile
+
+    Anonymous visitors are sent to the login, as they have no profile to edit.
     """
     form_class = ProfileForm
     template_name = 'dachor_internal/edit_profile.html'

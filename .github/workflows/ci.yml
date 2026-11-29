@@ -67,7 +67,15 @@ jobs:
           PYTHONWARNINGS: all
         run: ./Utils/check.sh
 
+      # All warnings are shown, and deprecations fail the run, so that the next
+      # Django upgrade does not catch the code by surprise. This applies to any
+      # DeprecationWarning, also one from Python or another dependency, so such an
+      # update can fail the run as well. Filtering by module would not narrow it to
+      # Django, as a warning is attributed to the code calling the deprecated API.
+      # Utils/test.sh --all runs the tests the same way locally.
       - name: Run tests with coverage
+        env:
+          PYTHONWARNINGS: all,error::DeprecationWarning
         run: |
           source venv/bin/activate
           coverage run manage.py test

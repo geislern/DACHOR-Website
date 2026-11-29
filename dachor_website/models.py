@@ -82,7 +82,12 @@ class News(models.Model):
                 errors['event_time'] = "Eine Uhrzeit braucht ein Datum des Auftritts."
             if self.location:
                 errors['location'] = "Ein Ort braucht ein Datum des Auftritts."
-        if self.show_until and self.date and self.show_until < self.date:
+        if self.show_until and self.is_event:
+            # current() would hide the event after show_until even before its day
+            errors['show_until'] = ("Auftritte verschwinden von selbst nach ihrem Tag; "
+                                    "zum vorzeitigen Ausblenden die Veröffentlichung "
+                                    "zurücknehmen.")
+        elif self.show_until and self.date and self.show_until < self.date:
             errors['show_until'] = "Darf nicht vor dem Veröffentlichungsdatum liegen."
         if errors:
             raise ValidationError(errors)

@@ -1,6 +1,5 @@
 """ Models and signal handlers for user profiles
 """
-import datetime
 import logging
 
 from django.conf import settings
@@ -11,6 +10,7 @@ from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.urls import reverse_lazy
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
@@ -25,11 +25,31 @@ def validate_birthday(value):
     :rtype: datetime.date
     :raises ValidationError: if the birthday is today or in the future
     """
-    if value < datetime.date.today():
+    # The site's time zone decides what today is, as it does for the news
+    if value < timezone.localdate():
         return value
     raise ValidationError(
-            "Geburtstag kann nicht in der Zukunft liegen. Dann lieber leer lassen :-)"
+            "Geburtstag muss in der Vergangenheit liegen. Dann lieber leer lassen :-)"
     )
+
+
+def site_url():
+    """
+    Return the base URL under which the site is reachable, for links in mails
+
+    ``ALLOWED_HOSTS`` may contain patterns instead of hostnames: a leading dot
+    matches the domain and its subdomains, and ``*`` matches any host. The first
+    entry that names a concrete host is used, with a leading dot dropped, since
+    such a pattern also matches the domain itself.
+
+    :return: the base URL without a trailing slash
+    :rtype: str
+    """
+    for host in settings.ALLOWED_HOSTS:
+        host = host.lstrip('.')
+        if host and '*' not in host:
+            return f"https://{host}"
+    return "http://127.0.0.1:8000"
 
 
 class Profile(models.Model):
@@ -92,13 +112,9 @@ def user_saved_handler(instance, created, **kwargs):
     """ React to user creation by sending a notification mail to the instance admins
     """
     if created and settings.SEND_MAILS:
-        if len(settings.ALLOWED_HOSTS) > 0:
-            host = 'https://' + settings.ALLOWED_HOSTS[0]
-        else:
-            host = 'http://127.0.0.1:8000'
         path = reverse_lazy(admin_urlname(instance._meta, 'change'),
                             kwargs={'object_id': instance.pk})
-        url = f"{host}{path}"
+        url = f"{site_url()}{path}"
 
         mail = EmailMessage(
             f"[DA!CHOR Webseite] Neuer Benutzer '{instance.username}' angelegt",

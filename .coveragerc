@@ -5,10 +5,13 @@ omit =
     venv/*
     */migrations/*
     */tests.py
+    dachor/unittest_helpers.py
+    dachor/test_runner.py
     manage.py
     dachor/asgi.py
     dachor/wsgi.py
     dachor/settings_production.py
+    dachor/settings_secrets.py
 
 [report]
 show_missing = True

@@ -88,6 +88,9 @@ DATABASES = {
     }
 }
 
+# The tests run with a fast password hasher, see dachor/test_runner.py
+TEST_RUNNER = 'dachor.test_runner.TestRunner'
+
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 
