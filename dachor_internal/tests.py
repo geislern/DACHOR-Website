@@ -1,6 +1,7 @@
 """ Tests for the internal area
 """
 import datetime
+import io
 import re
 from unittest import mock
 
@@ -8,6 +9,8 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.exceptions import ValidationError
+from django.core.management import call_command, CommandError
+from django.db import transaction
 from django.test import override_settings, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -24,9 +27,19 @@ class UserSignalTests(MemberMixin, TestCase):
     """
 
     def create_user(self):
-        """ Create a user the way a signup does
+        """ Create a user the way a signup does, and commit, which sends the admin mail
         """
-        return self.create_member("jdoe", first_name="Jane", last_name="Doe")
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.create_member("jdoe", first_name="Jane", last_name="Doe")
+
+    def test_no_mail_for_rolled_back_user(self):
+        """ A user whose creation is rolled back is not announced to the admins
+        """
+        with self.captureOnCommitCallbacks(execute=True):
+            with self.assertRaises(RuntimeError), transaction.atomic():
+                self.create_member("jdoe", first_name="Jane", last_name="Doe")
+                raise RuntimeError("signup failed")
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_profile_created_for_new_user(self):
         """ Creating a user creates exactly one profile for it
@@ -58,6 +71,14 @@ class UserSignalTests(MemberMixin, TestCase):
         user = self.create_user()
         self.assertEqual(len(mail.outbox), 0)
         self.assertTrue(Profile.objects.filter(user=user).exists())
+
+    @override_settings(ADMIN_MAILS=[])
+    def test_no_warning_without_admins(self):
+        """ Without admins configured, a signup sends nothing and logs no warning
+        """
+        with self.assertNoLogs("dachor_internal.models", level="WARNING"):
+            self.create_user()
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_saving_existing_user_does_nothing(self):
         """ Saving an existing user neither creates another profile nor sends another mail
@@ -238,6 +259,12 @@ class ProfileTests(MemberMixin, TestCase):
         user = self.create_member("jdoe", first_name="Jane", last_name="Doe")
         self.assertEqual(str(user.profile), "Jane Doe (jdoe@example.org)")
 
+    def test_str_without_name(self):
+        """ A profile whose user has no name is shown with the username
+        """
+        user = self.create_member("jdoe")
+        self.assertEqual(str(user.profile), "jdoe (jdoe@example.org)")
+
 
 class SignupTests(MemberMixin, TestCase):
     """ Test signing up for the internal area
@@ -290,7 +317,8 @@ class SignupTests(MemberMixin, TestCase):
 
         The signal tests cover the mail itself; this shows that signing up triggers it.
         """
-        self.client.post(reverse('internal:signup'), self.data())
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('internal:signup'), self.data())
 
         user = get_user_model().objects.get(username='jdoe')
         self.assertEqual(len(mail.outbox), 1)
@@ -474,3 +502,178 @@ class UserAdminTests(MemberMixin, TestCase):
                               value=Profile.Voices.TENOR)
         self.assertIsNotNone(voice, "The profile is not embedded in the user admin")
         self.assertTrue(has_flag(voice, 'selected'), "The stored voice is not preselected")
+
+    def test_list_shows_active_state_and_birthday(self):
+        """ Pending signups and birthdays can be seen in the list, without any mail
+        """
+        member = self.create_member("jdoe", is_active=False)
+        member.profile.birthday = datetime.date(1990, 6, 16)
+        member.profile.save()
+        client = self.member_client(self.create_admin())
+
+        response = client.get(reverse('admin:auth_user_changelist'), {'is_active__exact': '0'})
+        self.assertContains(response, "jdoe")
+        self.assertContains(response, "16. Juni 1990")
+
+    def test_upcoming_birthday_filter(self):
+        """ The filter finds tomorrow's and the next week's birthdays, 29 February included
+        """
+        freeze_today(self, datetime.date(2025, 2, 28))
+        for username, birthday in [("tomorrow", datetime.date(2000, 2, 29)),
+                                   ("nextweek", datetime.date(1990, 3, 5)),
+                                   ("later", datetime.date(1990, 3, 20))]:
+            member = self.create_member(username)
+            member.profile.birthday = birthday
+            member.profile.save()
+        client = self.member_client(self.create_admin())
+
+        for within, expected in [('1', {"tomorrow"}), ('7', {"tomorrow", "nextweek"})]:
+            with self.subTest(within=within):
+                response = client.get(reverse('admin:auth_user_changelist'),
+                                      {'birthday_within': within})
+                shown = {user.username for user in response.context['cl'].result_list}
+                self.assertEqual(shown, expected)
+
+
+@override_settings(SEND_MAILS=True)
+class BirthdayNotificationTests(MemberMixin, TestCase):
+    """ Test the notify_birthdays management command
+    """
+
+    def create_with_birthday(self, username, birthday, **extra):
+        """ Create a member with the given birthday
+        """
+        user = self.create_member(username, first_name=username.title(), last_name="Doe",
+                                  **extra)
+        user.profile.birthday = birthday
+        user.profile.save()
+        return user
+
+    def notify(self, today=datetime.date(2026, 6, 15)):
+        """ Run the command on ``today``, starting with an empty outbox
+
+        :return: the command's output
+        """
+        mail.outbox.clear()
+        freeze_today(self, today)
+        out = io.StringIO()
+        call_command('notify_birthdays', stdout=out)
+        return out.getvalue()
+
+    def test_admins_notified_about_tomorrows_birthday(self):
+        """ Only the birthday of tomorrow is mailed, with the age reached
+        """
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        self.create_with_birthday("bert", datetime.date(1990, 6, 15))
+        self.create_with_birthday("carl", datetime.date(1990, 6, 17))
+        out = self.notify()
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, settings.ADMIN_MAILS)
+        self.assertEqual(message.subject, "[DA!CHOR Webseite] Geburtstage")
+        self.assertEqual(message.body, "Am 16.06.2026 hat Geburtstag:\n\n- Anna Doe (wird 36)\n")
+        self.assertIn("1 Geburtstag(e) verschickt", out)
+
+    def test_several_birthdays_in_one_mail(self):
+        """ All birthdays of tomorrow are listed in a single mail, sorted by name
+        """
+        self.create_with_birthday("bert", datetime.date(1985, 6, 16))
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        self.notify()
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].body, "Am 16.06.2026 haben Geburtstag:\n\n"
+                                              "- Anna Doe (wird 36)\n- Bert Doe (wird 41)\n")
+
+    def test_inactive_users_are_skipped(self):
+        """ Users not yet confirmed by an admin are not announced
+        """
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16), is_active=False)
+        self.notify()
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_no_mail_without_birthdays(self):
+        """ No mail is sent if nobody has a birthday tomorrow, also not for missing birthdays
+        """
+        self.create_member("nobirthday")
+        out = self.notify()
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIn("Morgen hat niemand Geburtstag.", out)
+
+    @override_settings(SEND_MAILS=False)
+    def test_no_mail_when_mails_disabled(self):
+        """ No mail is sent when SEND_MAILS is off
+        """
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        out = self.notify()
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIn("SEND_MAILS ist deaktiviert", out)
+
+    def test_leap_day_birthday(self):
+        """ A birthday on 29 February is announced for 1 March in common years
+
+        In leap years it is announced for 29 February itself, never for both days.
+        """
+        self.create_with_birthday("anna", datetime.date(2000, 2, 29))
+        for today, expected in [(datetime.date(2025, 2, 28), "01.03.2025"),
+                                (datetime.date(2024, 2, 28), "29.02.2024"),
+                                (datetime.date(2024, 2, 29), None)]:
+            with self.subTest(today=today):
+                self.notify(today)
+                if expected is None:
+                    self.assertEqual(len(mail.outbox), 0)
+                    continue
+                self.assertEqual(len(mail.outbox), 1)
+                self.assertIn(f"Am {expected} hat Geburtstag", mail.outbox[0].body)
+                self.assertIn(f"Anna Doe (wird {today.year - 2000})", mail.outbox[0].body)
+
+    def test_mail_failure_is_reported(self):
+        """ A failing mail server makes the command fail, so that cron reports it
+        """
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        # See UserSignalTests.test_mail_failure_does_not_break_signup for why
+        # mailers itself is replaced
+        with mock.patch("dachor_internal.models.mailers") as mailers, \
+                self.assertLogs("dachor_internal.models", level="WARNING"), \
+                self.assertRaises(CommandError):
+            mailers.default.send_messages.side_effect = OSError("mail server down")
+            self.notify()
+        mailers.default.send_messages.assert_called_once()
+
+    @override_settings(ADMIN_MAILS=[])
+    def test_no_admins_is_reported(self):
+        """ Without admins to mail, the command fails, so that cron reports it
+        """
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        with self.assertRaisesMessage(CommandError, "ADMIN_MAILS"):
+            self.notify()
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_programming_errors_are_raised(self):
+        """ Errors other than mail server problems are raised, not logged
+        """
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        with mock.patch("dachor_internal.models.mailers") as mailers, \
+                self.assertRaises(TypeError):
+            mailers.default.send_messages.side_effect = TypeError("bad setting")
+            self.notify()
+
+    def test_username_used_without_name(self):
+        """ A user without first and last name is announced by username, sorted by it
+        """
+        user = self.create_member("zoe")
+        user.profile.birthday = datetime.date(1990, 6, 16)
+        user.profile.save()
+        self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        self.notify()
+        self.assertIn("- Anna Doe (wird 36)\n- zoe (wird 36)", mail.outbox[0].body)
+
+    def test_line_breaks_in_names_are_removed(self):
+        """ A line break in a name does not break the list in the mail
+        """
+        user = self.create_with_birthday("anna", datetime.date(1990, 6, 16))
+        user.first_name = "Anna\nMaria"
+        user.save()
+        self.notify()
+        self.assertIn("- Anna Maria Doe (wird 36)", mail.outbox[0].body)

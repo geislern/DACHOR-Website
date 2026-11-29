@@ -67,6 +67,20 @@ Diese Anwendung kann mit einem Web-Server wie jede andere Django-Anwendung auch 
 key verwendet werden, der nicht in einem Repository o.ä. liegt, und der DEBUG Modus in der ````settings.py````
 deaktiviert werden.
 
+**Geburtstagserinnerung**
+
+Der Befehl ````./manage.py notify_birthdays```` schickt den Admins (````ADMIN_MAILS````) eine Mail, wenn ein aktiver
+Benutzer am nächsten Tag Geburtstag hat. Er sollte genau einmal täglich laufen, z.B. per Cronjob:
+
+````
+0 8 * * * cd /pfad/zum/projekt && DJANGO_SETTINGS_MODULE=dachor.settings_production venv/bin/python manage.py notify_birthdays
+````
+
+Der Befehl speichert nichts: Läuft er an einem Tag nicht, wird dieser Tag nicht nachgeholt, und ein zweiter Lauf am
+selben Tag verschickt die Mail erneut. Schlägt der Versand fehl oder ist ````ADMIN_MAILS```` leer, endet der Befehl mit
+einem Fehler. Auch ohne Mail sind die anstehenden Geburtstage in der Benutzerliste im Admin-Bereich zu finden (Filter
+"Nach Geburtstag"), ebenso noch nicht freigeschaltete Benutzer (Filter "Nach Aktiv").
+
 ### Updates
 
 Um ein existierendes Setup auf den aktuellen Stand zu bringen, kann das Update Script verwendet werden:
