@@ -26,12 +26,7 @@
             </p>
         </div>
         <div class="col-md-5 border-start">
-            <img
-                    src="{% static "img/dachor-2018.jpg" %}"
-                    alt="DA!CHOR 2018"
-                    class="img-fluid"
-                    width="519" height="346"
-            />
+            {% include "dachor_website/image.html" with src="img/dachor-2018.jpg" alt="DA!CHOR 2018" width=519 height=346 photographer="Jörn Tilmanns" taken="2018" %}
         </div>
     </div>
 

@@ -1,0 +1,32 @@
+{% load static %}
+{% comment %}
+    Renders a static image, optionally with information on who took it and when.
+
+    Usage:
+        {% include "dachor_website/image.html" with src="img/photo.jpg" alt="Description" width=519 height=346 photographer="Jane Doe" taken="2018" %}
+
+    Parameters:
+        src           path of the image, relative to the static files (required)
+        alt           alternative text (required)
+        width/height  intrinsic size of the image, so that the layout does not shift while loading (optional)
+        photographer  who took the image (optional)
+        taken         when the image was taken, as free text such as "Mai 2018" (optional)
+        class         additional CSS classes for the image (optional)
+
+    Without photographer and taken, no caption is shown.
+{% endcomment %}
+<figure class="figure mb-0">
+    <img
+            src="{% static src %}"
+            alt="{{ alt }}"
+            class="figure-img img-fluid mb-1{% if class %} {{ class }}{% endif %}"
+            {% if width %}width="{{ width }}"{% endif %}
+            {% if height %}height="{{ height }}"{% endif %}
+    />
+    {% if photographer or taken %}
+        <figcaption class="figure-caption image-credit">
+            Foto{% if photographer %}: {{ photographer }}{% endif %}{% if taken %}{% if photographer %}, {% else %}:
+        {% endif %}{{ taken }}{% endif %}
+        </figcaption>
+    {% endif %}
+</figure>

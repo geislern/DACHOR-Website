@@ -5,6 +5,8 @@ import html as html_module
 import re
 
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils.formats import date_format
@@ -626,3 +628,78 @@ class LayoutTests(MemberMixin, TestCase):
         # The logged in navbar has dropdowns, so the loop above cannot pass vacuously
         self.assertTrue(any('dropdown-toggle' in html for _, html in self.pages),
                         "No page renders a dropdown to check")
+
+
+class ImageTemplateTests(TestCase):
+    """
+    Tests for the template rendering an image together with its photographer
+    """
+    TEMPLATE = "dachor_website/image.html"
+
+    def render(self, **context):
+        return render_to_string(self.TEMPLATE, {'src': "img/dachor-2018.jpg",
+                                                'alt': "DA!CHOR 2018", **context})
+
+    @staticmethod
+    def caption(html):
+        match = re.search(r'<figcaption[^>]*>(.*?)</figcaption>', html, re.S)
+        return " ".join(match.group(1).split()) if match else None
+
+    def test_image(self):
+        """
+        Test whether the image is rendered from the static files with its attributes
+        """
+        html = self.render(width=519, height=346)
+
+        image = find_tag_with(html, 'img', src=static("img/dachor-2018.jpg"))
+        self.assertIsNotNone(image, "The image is not rendered")
+        self.assertEqual(attribute(image, 'alt'), "DA!CHOR 2018")
+        self.assertEqual(attribute(image, 'width'), "519")
+        self.assertEqual(attribute(image, 'height'), "346")
+        self.assertIn('img-fluid', attribute(image, 'class').split())
+
+    def test_no_caption_without_information(self):
+        """
+        Test whether no empty caption is shown for an image without photographer information
+        """
+        html = self.render()
+
+        self.assertIsNone(self.caption(html))
+        image = find_tag(html, r'<img[^>]*>')
+        self.assertIsNone(attribute(image, 'width'))
+        self.assertIsNone(attribute(image, 'height'))
+
+    def test_caption(self):
+        """
+        Test whether the caption names who took the image and when, with either one missing
+        """
+        cases = [
+            ({'photographer': "Erika Mustermann", 'taken': "Mai 2018"},
+             "Foto: Erika Mustermann, Mai 2018"),
+            ({'photographer': "Erika Mustermann"}, "Foto: Erika Mustermann"),
+            ({'taken': "Mai 2018"}, "Foto: Mai 2018"),
+        ]
+        for context, expected in cases:
+            with self.subTest(**context):
+                self.assertEqual(self.caption(self.render(**context)), expected)
+
+    def test_caption_is_escaped(self):
+        """
+        Test whether the photographer information cannot inject markup
+        """
+        html = self.render(photographer="<script>alert(1)</script>")
+
+        self.assertNotIn("<script>", html)
+        self.assertIn("&lt;script&gt;", html)
+
+    def test_homepage_uses_template(self):
+        """
+        Test whether the photo on the homepage is rendered by the image template, with
+        its photographer
+        """
+        response = self.client.get(reverse('website:homepage'))
+
+        self.assertTemplateUsed(response, self.TEMPLATE)
+        self.assertIsNotNone(find_tag_with(response.content.decode(), 'img',
+                                           src=static("img/dachor-2018.jpg")))
+        self.assertEqual(self.caption(response.content.decode()), "Foto: Jörn Tilmanns, 2018")
