@@ -16,9 +16,13 @@ class StaticViewSitemap(Sitemap):
     protocol = 'https'
 
     def items(self):
+        """ Url names of the pages listed in the sitemap
+        """
         return ['homepage', 'about', 'events', 'contact', 'privacy']
 
     def location(self, item):
+        """ Resolve a url name to its path
+        """
         return reverse(f'website:{item}')
 
     def priority(self, item):
