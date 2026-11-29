@@ -18,6 +18,6 @@ class WebsiteTests(TestCase):
         client = Client()
 
         for v in self.VIEWS:
-            response = client.get(reverse('website:'+v))
+            response = client.get(reverse('website:' + v))
             self.assertEqual(response.status_code, 200,
-                              f"Loading view '{v}' produced error {response.status_code}")
+                             f"Loading view '{v}' produced error {response.status_code}")

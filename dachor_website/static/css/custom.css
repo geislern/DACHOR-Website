@@ -1,8 +1,8 @@
 html {
-  --spacing-xs: 8px;
-  --spacing: 24px;
-  --spacing-s: 12px;
-  --spacing-m: 36px;
+    --spacing-xs: 8px;
+    --spacing: 24px;
+    --spacing-s: 12px;
+    --spacing-m: 36px;
 }
 
 body {

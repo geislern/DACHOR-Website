@@ -24,6 +24,7 @@ class Profile(models.Model):
     This model represents the profile of the user and contains additional information compared to the standard
     django user profile.
     """
+
     class Meta:
         verbose_name = "Profil"
         verbose_name_plural = "Profile"

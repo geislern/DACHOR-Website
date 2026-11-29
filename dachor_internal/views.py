@@ -1,9 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
-from django.views.generic import TemplateView, CreateView, FormView
+from django.views.generic import CreateView, FormView, TemplateView
 
-from dachor_internal.forms import SignupForm, ProfileForm
+from dachor_internal.forms import ProfileForm, SignupForm
 from dachor_website.views import NavbarHighlightMixin
 
 
@@ -31,7 +31,7 @@ class ProfileEditView(NavbarHighlightMixin, FormView):
     navbar_active = 'internal'
 
     def get_form_kwargs(self):
-        kwargs =  super().get_form_kwargs()
+        kwargs = super().get_form_kwargs()
         kwargs.update(instance=self.request.user.profile)
         return kwargs
 
