@@ -7,7 +7,7 @@ Secrets are stored in and imported from an additional file, not set under versio
 import dachor.settings_secrets as secrets  # pylint: disable=import-error,no-name-in-module
 
 # noinspection PyUnresolvedReferences
-from dachor.settings import *
+from dachor.settings import *  # pylint: disable=wildcard-import,unused-wildcard-import
 
 ### SECURITY ###
 
