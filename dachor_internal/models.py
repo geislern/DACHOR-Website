@@ -51,16 +51,14 @@ class Profile(models.Model):
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
-def create_user_profile(sender, instance, created, **kwargs):
+def create_user_profile(instance, created, **kwargs):
     """Create user profile
     Creates a user profile.
-    :param sender: The user of the profile
-    :type sender: User
     :param instance: The user instance to be created
     :type instance: User
     :param created: An indicator if the profile was correctly created
     :type created: bool
-    :param kwargs: The keyword arguments
+    :param kwargs: The keyword arguments (including the signal's sender)
     :type kwargs: Any
     """
     if created:
@@ -68,7 +66,7 @@ def create_user_profile(sender, instance, created, **kwargs):
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
-def user_saved_handler(sender, instance, created, **kwargs):
+def user_saved_handler(instance, created, **kwargs):
     """
     React to user creation by sending a notification mail to the instance admins
     """
