@@ -8,12 +8,12 @@ if [ -z ${VIRTUAL_ENV+x} ]; then
 fi
 
 # enable really all warnings, some of them are silenced by default
-if [[ "$@" == *"--all"* ]]; then
+if [[ "$*" == *"--all"* ]]; then
     export PYTHONWARNINGS=all
 fi
 
 # in case of checking production setup
-if [[ "$@" == *"--prod"* ]]; then
+if [[ "$*" == *"--prod"* ]]; then
     export DJANGO_SETTINGS_MODULE=dachor.settings_production
     ./manage.py check --deploy
 fi

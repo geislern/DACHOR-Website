@@ -8,7 +8,7 @@ if [ -z ${VIRTUAL_ENV+x} ]; then
 fi
 
 # enable really all warnings, some of them are silenced by default
-if [[ "$@" == *"--all"* ]]; then
+if [[ "$*" == *"--all"* ]]; then
     export PYTHONWARNINGS=all
 fi
 
