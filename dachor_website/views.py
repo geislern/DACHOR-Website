@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.views.generic import TemplateView
 
 
-class NavbarHighlightMixin:
+class NavbarHighlightMixin:  # pylint: disable=too-few-public-methods
     """
     Highlight the current entry in the navbar and supply the page metadata.
 

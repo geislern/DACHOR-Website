@@ -12,7 +12,7 @@ class WebsiteTests(TestCase):
         'homepage', 'about', 'contact', 'events', 'impress', 'privacy'
     ]
 
-    def testViews(self):
+    def test_views(self):
         """ Test whether opening a view returns an error
         """
         client = Client()

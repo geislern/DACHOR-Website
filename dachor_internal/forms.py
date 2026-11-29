@@ -13,7 +13,7 @@ class DateInput(TextInput):
     input_type = 'date'
 
 
-class UserForm(UserCreationForm):
+class UserForm(UserCreationForm):  # pylint: disable=too-many-ancestors
     """
     User creation form that also asks for name and email
 
