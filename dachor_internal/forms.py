@@ -22,7 +22,7 @@ class UserForm(UserCreationForm):
 class ProfileForm(ModelForm):
     class Meta:
         model = Profile
-        exclude = ['user']
+        fields = ['birthday', 'voice']
 
     def __init__(self, *args, **kwargs):
         super(ProfileForm, self).__init__(*args, **kwargs)
