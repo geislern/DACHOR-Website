@@ -2,4 +2,5 @@
 load-plugins=pylint_django
 django-settings-module=dachor.settings
 ignore=migrations
+ignore-paths=^(.*/)?migrations/.*$
 persistent=no
