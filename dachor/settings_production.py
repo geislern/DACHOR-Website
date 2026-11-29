@@ -58,8 +58,6 @@ DATABASES = {
     }
 }
 
-# TODO: caching
-
 ### EMAILS ###
 SEND_MAILS = True
 
