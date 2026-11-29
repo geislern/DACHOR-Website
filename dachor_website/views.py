@@ -1,3 +1,5 @@
+""" Views for the public website
+"""
 from django.urls import reverse
 from django.views.generic import TemplateView
 
@@ -15,6 +17,8 @@ class NavbarHighlightMixin:
     canonical_urlname = None
 
     def get_context_data(self, **kwargs):
+        """ Add the navbar highlight, page metadata and canonical url to the context
+        """
         context = super().get_context_data(**kwargs)
         context[self.navbar_active] = 'active'
         context['page_title'] = self.page_title
@@ -25,6 +29,8 @@ class NavbarHighlightMixin:
 
 
 class HomepageView(NavbarHighlightMixin, TemplateView):
+    """ Homepage of the choir
+    """
     template_name = 'dachor_website/homepage.html'
     navbar_active = 'homepage'
     page_description = (
@@ -34,6 +40,8 @@ class HomepageView(NavbarHighlightMixin, TemplateView):
 
 
 class AboutView(NavbarHighlightMixin, TemplateView):
+    """ Page introducing the choir
+    """
     template_name = 'dachor_website/about.html'
     navbar_active = 'about'
     page_title = 'Über uns'
@@ -43,6 +51,8 @@ class AboutView(NavbarHighlightMixin, TemplateView):
 
 
 class ContactView(NavbarHighlightMixin, TemplateView):
+    """ Contact page, which also serves as the legal notice (Impressum)
+    """
     template_name = 'dachor_website/contact.html'
     navbar_active = 'contact'
     canonical_urlname = 'website:contact'
@@ -51,6 +61,8 @@ class ContactView(NavbarHighlightMixin, TemplateView):
 
 
 class EventsView(NavbarHighlightMixin, TemplateView):
+    """ Page listing the choir's performances
+    """
     template_name = 'dachor_website/events.html'
     navbar_active = 'events'
     page_title = 'Auftritte'
@@ -60,6 +72,8 @@ class EventsView(NavbarHighlightMixin, TemplateView):
 
 
 class PrivacyView(NavbarHighlightMixin, TemplateView):
+    """ Privacy policy page
+    """
     template_name = 'dachor_website/privacy.html'
     navbar_active = 'privacy'
     page_title = 'Datenschutz'

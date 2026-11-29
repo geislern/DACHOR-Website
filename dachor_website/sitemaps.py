@@ -1,3 +1,5 @@
+""" Sitemaps for the public website
+"""
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
@@ -20,4 +22,6 @@ class StaticViewSitemap(Sitemap):
         return reverse('website:%s' % item)
 
     def priority(self, item):
+        """ Rank the homepage above all other pages
+        """
         return 1.0 if item == 'homepage' else 0.5

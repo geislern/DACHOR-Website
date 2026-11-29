@@ -1,3 +1,5 @@
+""" Models and signal handlers for user profiles
+"""
 import datetime
 import logging
 
@@ -14,13 +16,23 @@ logger = logging.getLogger(__name__)
 
 
 def validate_birthday(value):
+    """
+    Ensure a birthday is not in the future
+
+    :param value: the birthday to validate
+    :type value: datetime.date
+    :return: the unchanged birthday
+    :rtype: datetime.date
+    :raises ValidationError: if the birthday is today or in the future
+    """
     if value < datetime.date.today():
         return value
     raise ValidationError("Geburtstag kann nicht in der Zukunft liegen. Dann lieber leer lassen :-)")
 
 
 class Profile(models.Model):
-    """Profile
+    """
+    Profile
     This model represents the profile of the user and contains additional information compared to the standard
     django user profile.
     """
@@ -30,8 +42,7 @@ class Profile(models.Model):
         verbose_name_plural = "Profile"
 
     class Voices(models.TextChoices):
-        """
-        Model choices for singing voices
+        """ Model choices for singing voices
         """
         SOPRAN = ('S', "Sopran")
         ALT = ('A', "Alt")
@@ -43,7 +54,8 @@ class Profile(models.Model):
     voice = models.CharField(verbose_name="Stimme", max_length=1, blank=False, choices=Voices.choices)
 
     def __str__(self):
-        """String representation
+        """
+        String representation
         Returns the string representation of this object.
         :return: the string representation of this object
         :rtype: str
@@ -53,7 +65,8 @@ class Profile(models.Model):
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_user_profile(instance, created, **kwargs):
-    """Create user profile
+    """
+    Create user profile
     Creates a user profile.
     :param instance: The user instance to be created
     :type instance: User
@@ -68,8 +81,7 @@ def create_user_profile(instance, created, **kwargs):
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def user_saved_handler(instance, created, **kwargs):
-    """
-    React to user creation by sending a notification mail to the instance admins
+    """ React to user creation by sending a notification mail to the instance admins
     """
     if created and settings.SEND_MAILS:
         host = 'https://' + settings.ALLOWED_HOSTS[0] if len(settings.ALLOWED_HOSTS) > 0 else 'http://127.0.0.1:8000'

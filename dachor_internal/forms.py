@@ -1,3 +1,5 @@
+""" Forms for signing up and editing the profile in the internal area
+"""
 from betterforms.multiform import MultiModelForm
 from django.contrib.auth.forms import UserCreationForm
 from django.forms import ModelForm, TextInput
@@ -6,10 +8,17 @@ from dachor_internal.models import Profile
 
 
 class DateInput(TextInput):
+    """ Text input rendered as a native HTML date picker
+    """
     input_type = 'date'
 
 
 class UserForm(UserCreationForm):
+    """
+    User creation form that also asks for name and email
+
+    Email and first name are required, unlike in the default form.
+    """
     class Meta(UserCreationForm.Meta):
         fields = ['email', 'first_name', 'last_name', 'username']
 
@@ -20,6 +29,8 @@ class UserForm(UserCreationForm):
 
 
 class ProfileForm(ModelForm):
+    """ Form for the profile fields a user can edit themselves
+    """
     class Meta:
         model = Profile
         fields = ['birthday', 'voice']
@@ -30,6 +41,11 @@ class ProfileForm(ModelForm):
 
 
 class SignupForm(MultiModelForm):
+    """
+    Combined signup form for a new user and their profile
+
+    Users created through this form are inactive until an admin activates them.
+    """
     form_classes = {
         'user': UserForm,
         'profile': ProfileForm

@@ -5,6 +5,8 @@ import sys
 
 
 def main():
+    """ Run the administrative task given on the command line
+    """
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dachor.settings')
     try:
         from django.core.management import execute_from_command_line

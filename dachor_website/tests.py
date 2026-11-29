@@ -1,10 +1,11 @@
+""" Tests for the public website
+"""
 from django.test import Client, TestCase
 from django.urls import reverse
 
 
 class WebsiteTests(TestCase):
-    """
-    Test the website component
+    """ Test the website component
     """
 
     VIEWS = [
@@ -12,8 +13,7 @@ class WebsiteTests(TestCase):
     ]
 
     def testViews(self):
-        """
-        Test whether opening a view returns an error
+        """ Test whether opening a view returns an error
         """
         client = Client()
 

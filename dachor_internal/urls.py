@@ -1,3 +1,5 @@
+""" URL configuration for the internal area
+"""
 from django.urls import path
 
 from . import views

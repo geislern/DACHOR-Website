@@ -1,3 +1,5 @@
+""" URL configuration for the public website
+"""
 from django.urls import path
 
 from . import views
