@@ -4,7 +4,7 @@ First, it imports all default settings, then overrides respective ones.
 Secrets are stored in and imported from an additional file, not set under version control.
 """
 
-import dachor.settings_secrets as secrets
+import dachor.settings_secrets as secrets  # pylint: disable=import-error,no-name-in-module
 
 # noinspection PyUnresolvedReferences
 from dachor.settings import *
