@@ -1,7 +1,6 @@
 from django.contrib import admin
-
+from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from django.contrib.auth.models import User
 
 from .models import Profile
 
@@ -22,5 +21,6 @@ class UserAdmin(BaseUserAdmin):
 
 
 # Re-register UserAdmin with our custom version
+User = get_user_model()
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)

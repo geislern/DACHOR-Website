@@ -2,7 +2,7 @@ import datetime
 import logging
 
 from django.conf import settings
-from django.contrib.auth.models import User
+from django.contrib.admin.templatetags.admin_urls import admin_urlname
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMessage, mailers
 from django.db import models
@@ -37,7 +37,7 @@ class Profile(models.Model):
         TENOR = ('T', "Tenor")
         BASS = ('B', "Bass")
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True)
     birthday = models.DateField(verbose_name="Geburtstag", blank=True, null=True, validators=[validate_birthday])
     voice = models.CharField(verbose_name="Stimme", max_length=1, blank=False, choices=Voices.choices)
 
@@ -50,7 +50,7 @@ class Profile(models.Model):
         return f"{self.user.first_name} {self.user.last_name} ({self.user.email})"
 
 
-@receiver(post_save, sender=User)
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_user_profile(sender, instance, created, **kwargs):
     """Create user profile
     Creates a user profile.
@@ -67,14 +67,14 @@ def create_user_profile(sender, instance, created, **kwargs):
         Profile.objects.create(user=instance)
 
 
-@receiver(post_save, sender=User)
-def user_saved_handler(sender, instance: User, created, **kwargs):
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def user_saved_handler(sender, instance, created, **kwargs):
     """
     React to user creation by sending a notification mail to the instance admins
     """
     if created and settings.SEND_MAILS:
         host = 'https://' + settings.ALLOWED_HOSTS[0] if len(settings.ALLOWED_HOSTS) > 0 else 'http://127.0.0.1:8000'
-        url = f"{host}{reverse_lazy('admin:auth_user_change', kwargs={'object_id': instance.pk})}"
+        url = f"{host}{reverse_lazy(admin_urlname(instance._meta, 'change'), kwargs={'object_id': instance.pk})}"
 
         mail = EmailMessage(
             f"[DA!CHOR Webseite] Neuer Benutzer '{instance.username}' angelegt",
