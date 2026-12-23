@@ -637,11 +637,15 @@ class ImageTemplateTests(TestCase):
     TEMPLATE = "dachor_website/image.html"
 
     def render(self, **context):
+        """ Render the image template for the group photo, with any further context given
+        """
         return render_to_string(self.TEMPLATE, {'src': "img/dachor-2018.jpg",
                                                 'alt': "DA!CHOR 2018", **context})
 
     @staticmethod
     def caption(html):
+        """ Return the text of the rendered caption with whitespace collapsed, or None
+        """
         match = re.search(r'<figcaption[^>]*>(.*?)</figcaption>', html, re.S)
         return " ".join(match.group(1).split()) if match else None
 
