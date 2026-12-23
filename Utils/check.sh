@@ -2,6 +2,9 @@
 # Check the project setup for potential problems
 # execute as Utils/check.sh
 
+# abort on the first failing check, so that the script fails as well
+set -e
+
 # activate virtualenv when necessary
 if [ -z ${VIRTUAL_ENV+x} ]; then
     source venv/bin/activate
